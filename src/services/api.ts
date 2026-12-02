@@ -2,6 +2,8 @@ import { Course, Certificate, Student, Note, LiveClass, LiveBatch, Instructor, S
 import { getCoursePricing } from '@/data/coursePricing';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || '';
+const BACKEND_COOLDOWN_MS = 30_000;
+let backendOfflineUntil = 0;
 
 /**
  * Fetch wrapper with strict abort timeout so slow external APIs / cold servers
@@ -18,6 +20,32 @@ async function fetchWithTimeout(
     return await fetch(url, { ...options, signal: controller.signal });
   } finally {
     clearTimeout(timer);
+  }
+}
+
+/**
+ * Queries the optional backend API and returns parsed JSON, or null if the
+ * backend is unconfigured or unreachable (using a short cooldown to avoid
+ * repeated ECONNREFUSED retries and noisy dev stack traces).
+ */
+async function fetchApiJson<T>(
+  path: string,
+  options: RequestInit & { next?: { revalidate?: number | false; tags?: string[] } } = {},
+  timeoutMs = 2000
+): Promise<T | null> {
+  if (!API_BASE_URL || Date.now() < backendOfflineUntil) {
+    return null;
+  }
+  try {
+    const res = await fetchWithTimeout(`${API_BASE_URL}${path}`, options, timeoutMs);
+    if (res.ok) {
+      backendOfflineUntil = 0;
+      return (await res.json()) as T;
+    }
+    return null;
+  } catch {
+    backendOfflineUntil = Date.now() + BACKEND_COOLDOWN_MS;
+    return null;
   }
 }
 
@@ -69,14 +97,8 @@ async function getLocalData<T>(fileName: string): Promise<T> {
 }
 
 export async function fetchCareers(): Promise<CareerOpportunity[]> {
-  if (API_BASE_URL) {
-    try {
-      const res = await fetchWithTimeout(`${API_BASE_URL}/api/careers/`, { next: { revalidate: 1800 } }, 2000);
-      if (res.ok) return await res.json();
-    } catch (err) {
-      console.warn('API fetch careers failed, falling back to local data:', err);
-    }
-  }
+  const data = await fetchApiJson<CareerOpportunity[]>('/api/careers/', { next: { revalidate: 1800 } });
+  if (data) return data;
   return getLocalData<CareerOpportunity[]>('careers.json');
 }
 
@@ -87,18 +109,10 @@ export async function fetchCareerById(id: string): Promise<CareerOpportunity | n
 }
 
 export async function fetchCourses(): Promise<Course[]> {
-  let courses: Course[] = [];
-  if (API_BASE_URL) {
-    try {
-      const res = await fetchWithTimeout(`${API_BASE_URL}/api/courses/`, { next: { revalidate: 3600 } }, 2000);
-      if (res.ok) courses = await res.json();
-    } catch (err) {
-      console.warn('API fetch courses failed, falling back to local data:', err);
-    }
-  }
-  if (!courses || courses.length === 0) {
-    courses = await getLocalData<Course[]>('all-courses.json');
-  }
+  const apiCourses = await fetchApiJson<Course[]>('/api/courses/', { next: { revalidate: 3600 } });
+  const courses = apiCourses && apiCourses.length > 0
+    ? apiCourses
+    : await getLocalData<Course[]>('all-courses.json');
 
   return (courses || []).map((c) => {
     const pricing = getCoursePricing(c.id, {
@@ -117,14 +131,8 @@ export async function fetchCourses(): Promise<Course[]> {
 }
 
 export async function fetchTutorials(): Promise<TutorialItem[]> {
-  if (API_BASE_URL) {
-    try {
-      const res = await fetchWithTimeout(`${API_BASE_URL}/api/tutorials/`, { next: { revalidate: 3600 } }, 2000);
-      if (res.ok) return await res.json();
-    } catch (err) {
-      console.warn('API fetch tutorials failed, falling back to local data:', err);
-    }
-  }
+  const data = await fetchApiJson<TutorialItem[]>('/api/tutorials/', { next: { revalidate: 3600 } });
+  if (data) return data;
   return getLocalData<TutorialItem[]>('tutorials.json');
 }
 
@@ -153,14 +161,8 @@ export async function fetchTutorialBySlug(slug: string): Promise<{ tutorial: Tut
 }
 
 export async function fetchCertificateById(id: string): Promise<Certificate | null> {
-  if (API_BASE_URL) {
-    try {
-      const res = await fetch(`${API_BASE_URL}/api/certificates/${id}/`);
-      if (res.ok) return await res.json();
-    } catch (err) {
-      console.warn('API fetch certificate failed, falling back to local data:', err);
-    }
-  }
+  const data = await fetchApiJson<Certificate>(`/api/certificates/${encodeURIComponent(id)}/`);
+  if (data) return data;
   const certificates = await getLocalData<Certificate[]>('certificates.json');
   return certificates.find(c => c.id.trim().toLowerCase() === id.trim().toLowerCase()) || null;
 }
@@ -339,14 +341,8 @@ export async function fetchStudentById(studentId: string): Promise<Student | nul
   if (!studentId) return null;
   const cleanId = studentId.trim().toLowerCase();
 
-  if (API_BASE_URL) {
-    try {
-      const res = await fetch(`${API_BASE_URL}/api/students/${encodeURIComponent(studentId)}/`);
-      if (res.ok) return await res.json();
-    } catch (err) {
-      console.warn('API fetch student failed:', err);
-    }
-  }
+  const apiStudent = await fetchApiJson<Student>(`/api/students/${encodeURIComponent(studentId)}/`);
+  if (apiStudent) return apiStudent;
 
   const students = await fetchStudents();
   return (
@@ -360,26 +356,14 @@ export async function fetchStudentById(studentId: string): Promise<Student | nul
 }
 
 export async function fetchNotes(): Promise<Note[]> {
-  if (API_BASE_URL) {
-    try {
-      const res = await fetch(`${API_BASE_URL}/api/notes/`);
-      if (res.ok) return await res.json();
-    } catch (err) {
-      console.warn('API fetch notes failed, falling back to local data:', err);
-    }
-  }
+  const data = await fetchApiJson<Note[]>('/api/notes/');
+  if (data) return data;
   return getLocalData<Note[]>('notes.json');
 }
 
 export async function fetchStudyMaterials(): Promise<StudyMaterial[]> {
-  if (API_BASE_URL) {
-    try {
-      const res = await fetch(`${API_BASE_URL}/api/study-materials/`);
-      if (res.ok) return await res.json();
-    } catch (err) {
-      console.warn('API fetch study materials failed, falling back to local data:', err);
-    }
-  }
+  const data = await fetchApiJson<StudyMaterial[]>('/api/study-materials/');
+  if (data) return data;
   return getLocalData<StudyMaterial[]>('study-materials.json');
 }
 
@@ -402,14 +386,8 @@ export async function fetchBlogs(): Promise<BlogPost[]> {
   }
 
   // If external API URL is configured
-  if (API_BASE_URL) {
-    try {
-      const res = await fetch(`${API_BASE_URL}/api/blogs/`);
-      if (res.ok) return await res.json();
-    } catch (err) {
-      console.warn('API fetch blogs failed:', err);
-    }
-  }
+  const apiBlogs = await fetchApiJson<BlogPost[]>('/api/blogs/');
+  if (apiBlogs) return apiBlogs;
 
   // Client-side fetch to local /api/blogs endpoint
   if (typeof window !== 'undefined') {
@@ -443,14 +421,8 @@ export async function fetchBlogBySlug(slug: string): Promise<BlogPost | null> {
 }
 
 export async function fetchInstructors(): Promise<Instructor[]> {
-  if (API_BASE_URL) {
-    try {
-      const res = await fetchWithTimeout(`${API_BASE_URL}/api/instructors/`, { next: { revalidate: 3600 } }, 2000);
-      if (res.ok) return await res.json();
-    } catch (err) {
-      console.warn('API fetch instructors failed, falling back to local data:', err);
-    }
-  }
+  const data = await fetchApiJson<Instructor[]>('/api/instructors/', { next: { revalidate: 3600 } });
+  if (data) return data;
   return getLocalData<Instructor[]>('instructors.json');
 }
 
@@ -635,15 +607,9 @@ export async function fetchLiveBatches(): Promise<LiveBatch[]> {
   }
 
   // 2. Fallback to API if empty
-  if (rawBatches.length === 0 && API_BASE_URL) {
-    try {
-      const res = await fetchWithTimeout(`${API_BASE_URL}/api/live-batches/`, { next: { revalidate: 300 } }, 2000);
-      if (res.ok) {
-        rawBatches = await res.json();
-      }
-    } catch (err) {
-      console.warn('API fetch live batches failed:', err);
-    }
+  if (rawBatches.length === 0) {
+    const apiBatches = await fetchApiJson<LiveBatch[]>('/api/live-batches/', { next: { revalidate: 300 } });
+    if (apiBatches) rawBatches = apiBatches;
   }
 
   // 3. Fallback to existing memory cache or static fallback if current network fetch failed
@@ -1268,15 +1234,9 @@ export async function fetchLiveClasses(): Promise<LiveClass[]> {
   }
 
   // 2. Check external API if configured and sheet didn't return classes
-  if (rawClasses.length === 0 && API_BASE_URL) {
-    try {
-      const res = await fetchWithTimeout(`${API_BASE_URL}/api/live-classes/`, { next: { revalidate: 120 } }, 2000);
-      if (res.ok) {
-        rawClasses = await res.json();
-      }
-    } catch (err) {
-      console.warn('API fetch live classes failed:', err);
-    }
+  if (rawClasses.length === 0) {
+    const apiClasses = await fetchApiJson<(LiveClass & { courseid?: string })[]>('/api/live-classes/', { next: { revalidate: 120 } });
+    if (apiClasses) rawClasses = apiClasses;
   }
 
   // 3. Enrich with batch, course, instructor & calculated fields
