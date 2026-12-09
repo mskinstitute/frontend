@@ -22,6 +22,7 @@ export const INSTITUTE_CONFIG = {
   telephone: '+91 83930 42166',
   formattedTelephoneAlt: '083930 42166',
   email: 'mskshikohabad@gmail.com',
+  gstin: '09JZBPK9595K1ZB',
   logoUrl: 'https://www.mskinstitute.in/logo.jpg',
   priceRange: '₹₹',
 
@@ -299,6 +300,7 @@ export function getCanonicalBusinessSchema() {
     description: INSTITUTE_CONFIG.description,
     telephone: INSTITUTE_CONFIG.contact.rawPhone,
     email: INSTITUTE_CONFIG.contact.email,
+    taxID: INSTITUTE_CONFIG.gstin,
     priceRange: INSTITUTE_CONFIG.priceRange,
     address: {
       '@type': 'PostalAddress',

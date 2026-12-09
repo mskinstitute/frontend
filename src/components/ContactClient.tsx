@@ -551,6 +551,24 @@ export default function ContactClient() {
                     </p>
                   </div>
                 </div>
+
+                <div className="flex items-start gap-3 pt-2 border-t border-border-subtle">
+                  <ShieldCheck className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
+                  <div>
+                    <strong className="block text-primary text-xs uppercase tracking-wider mb-0.5">GSTIN &amp; Official Registration</strong>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-xs font-mono font-bold text-primary">{BUSINESS_CONFIG.gstin}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleCopy(BUSINESS_CONFIG.gstin, 'GSTIN')}
+                        className="inline-flex items-center gap-1 text-xs text-secondary hover:text-secondary-light font-semibold cursor-pointer"
+                      >
+                        {copiedField === 'GSTIN' ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+                        Copy GSTIN
+                      </button>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -624,6 +642,10 @@ export default function ContactClient() {
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-emerald-600 flex-shrink-0" />
                   <span>Small Batch Sizes (12)</span>
+                </div>
+                <div className="flex items-center gap-2 col-span-2 pt-1 border-t border-border-subtle/70">
+                  <ShieldCheck className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                  <span>GST Registered Institute (<span className="font-mono font-semibold text-primary">{BUSINESS_CONFIG.gstin}</span>)</span>
                 </div>
               </div>
             </div>

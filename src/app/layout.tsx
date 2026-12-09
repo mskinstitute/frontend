@@ -137,6 +137,7 @@ export default function RootLayout({
               description: "Shikohabad's Leading Coding & Computer Training Academy offering 100% practical offline lab training in Shikohabad & Agra plus live interactive online classes worldwide in Hindi & English.",
               telephone: '+918393042166',
               email: 'mskshikohabad@gmail.com',
+              taxID: '09JZBPK9595K1ZB',
               priceRange: '₹₹',
               aggregateRating: {
                 '@type': 'AggregateRating',

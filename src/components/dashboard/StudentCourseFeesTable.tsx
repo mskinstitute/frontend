@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { WhatsAppIcon } from '@/components/SocialLinks';
 import { COURSE_PRICE_CATALOG, formatINR, getCoursePricing } from '@/data/coursePricing';
+import { INSTITUTE_CONFIG } from '@/config/institute';
 import { Course } from '@/types';
 
 interface StudentCourseFeesTableProps {
@@ -418,7 +419,7 @@ export default function StudentCourseFeesTable({
         <div className="flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
           <span>
-            <strong>100% Fee Transparency:</strong> No registration fees for 3-day demo classes. Official receipts generated at campus counter.
+            <strong>100% Fee Transparency:</strong> No registration fees for 3-day demo classes. Official GST-compliant receipts (GSTIN: <span className="font-mono font-semibold text-slate-800">{INSTITUTE_CONFIG.gstin}</span>) generated at campus counter.
           </span>
         </div>
         <Link

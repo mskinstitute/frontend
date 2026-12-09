@@ -55,6 +55,7 @@ export default function ContactPage() {
     description: BUSINESS_CONFIG.description,
     telephone: BUSINESS_CONFIG.contact.rawPhone,
     email: BUSINESS_CONFIG.contact.email,
+    taxID: BUSINESS_CONFIG.gstin,
     priceRange: BUSINESS_CONFIG.priceRange,
     address: {
       '@type': 'PostalAddress',

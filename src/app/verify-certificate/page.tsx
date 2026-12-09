@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import CertificateVerifier from '@/components/CertificateVerifier';
+import { INSTITUTE_CONFIG } from '@/config/institute';
 
 export const metadata: Metadata = {
   title: 'Student Certificate Verification Registry | MSK Institute',
@@ -16,6 +17,7 @@ export default function VerifyCertificatePage() {
     'name': 'MSK Institute',
     'url': 'https://www.mskinstitute.in',
     'logo': 'https://www.mskinstitute.in/logo.png',
+    'taxID': INSTITUTE_CONFIG.gstin,
     'address': {
       '@type': 'PostalAddress',
       'streetAddress': 'Gali No. 3, Near Gyan Jyoti Public School',
@@ -42,6 +44,11 @@ export default function VerifyCertificatePage() {
           <p className="text-text-muted text-lg">
             Validate the authenticity of completion certificates issued by MSK Institute. Enter the certificate serial number to fetch verified database details.
           </p>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface border border-border-subtle text-xs font-semibold text-text-muted">
+            <span>ISO 9001:2015 Certified</span>
+            <span>•</span>
+            <span>GSTIN: <span className="font-mono font-bold text-primary">{INSTITUTE_CONFIG.gstin}</span></span>
+          </div>
         </div>
 
         <CertificateVerifier />

@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { FileText, ShieldAlert, Award, BookOpen, AlertCircle, Scale, CheckCircle2, Mail, Phone, MapPin } from 'lucide-react';
+import { FileText, ShieldAlert, Award, BookOpen, AlertCircle, Scale, CheckCircle2, Mail, Phone, MapPin, ShieldCheck } from 'lucide-react';
+import { INSTITUTE_CONFIG } from '@/config/institute';
 
 export const metadata: Metadata = {
   title: 'Terms of Service & Academic Policies | MSK Institute',
@@ -241,6 +242,10 @@ export default function TermsPage() {
             <p className="flex items-start gap-2">
               <MapPin className="w-4 h-4 text-secondary flex-shrink-0 mt-0.5" />
               <span>Gali No. 3, Near Gyan Jyoti Public School, Shikohabad, UP - 283135</span>
+            </p>
+            <p className="flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+              <span>GSTIN: <span className="font-mono font-semibold text-white">{INSTITUTE_CONFIG.gstin}</span></span>
             </p>
           </div>
         </section>

@@ -39,9 +39,15 @@ export default function Footer() {
               Leading computer training academy in Shikohabad for software engineering, Python, web development, and digital literacy.
             </p>
             <div className="space-y-2 pt-1">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/10 text-xs font-semibold text-gray-200 border border-white/15">
-                <ShieldCheck className="w-3.5 h-3.5 text-secondary" />
-                ISO 9001:2015 Certified Center
+              <div className="flex flex-wrap gap-2">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/10 text-xs font-semibold text-gray-200 border border-white/15">
+                  <ShieldCheck className="w-3.5 h-3.5 text-secondary" />
+                  ISO 9001:2015 Certified Center
+                </div>
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/10 text-xs font-semibold text-gray-200 border border-white/15">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>GSTIN: <span className="font-mono text-white">{BUSINESS_CONFIG.gstin}</span></span>
+                </div>
               </div>
               <div>
                 <InstallAppButton variant="header" className="!bg-white/10 !text-white !border-white/20 hover:!bg-secondary hover:!border-secondary" />

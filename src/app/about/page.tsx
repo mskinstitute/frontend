@@ -156,6 +156,7 @@ export default function AboutPage() {
         description: INSTITUTE_CONFIG.description,
         telephone: INSTITUTE_CONFIG.contact.rawPhone,
         email: INSTITUTE_CONFIG.email,
+        taxID: INSTITUTE_CONFIG.gstin,
         address: {
           '@type': 'PostalAddress',
           streetAddress: INSTITUTE_CONFIG.address.streetAddress,
@@ -818,7 +819,7 @@ export default function AboutPage() {
               })}
             </div>
 
-            <div className="bg-surface rounded-2xl border border-border-subtle p-5 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-text-muted">
+            <div className="bg-surface rounded-2xl border border-border-subtle p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs text-text-muted">
               <div className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-secondary shrink-0 mt-0.5" />
                 <div>
@@ -838,6 +839,13 @@ export default function AboutPage() {
                 <div>
                   <p className="font-bold text-primary">Admissions Helpline</p>
                   <p className="mt-0.5">{INSTITUTE_CONFIG.contact.formattedPhone}</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-2.5">
+                <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-bold text-primary">GST Registration (GSTIN)</p>
+                  <p className="mt-0.5 font-mono font-bold text-primary">{INSTITUTE_CONFIG.gstin}</p>
                 </div>
               </div>
             </div>

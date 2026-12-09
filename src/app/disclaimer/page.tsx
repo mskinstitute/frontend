@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { AlertTriangle, BookOpen, Briefcase, Award, ExternalLink, HelpCircle, Mail, Phone, MapPin } from 'lucide-react';
+import { INSTITUTE_CONFIG } from '@/config/institute';
 
 export const metadata: Metadata = {
   title: 'Disclaimer | MSK Institute of Technology & Coding',
@@ -161,6 +162,7 @@ export default function DisclaimerPage() {
             <p>Email: <a href="mailto:mskshikohabad@gmail.com" className="text-secondary hover:underline">mskshikohabad@gmail.com</a></p>
             <p>Phone: <a href="tel:+918393042166" className="text-secondary hover:underline">+91 83930 42166</a></p>
             <p>Address: Gali No. 3, Near Gyan Jyoti Public School, Adarsh Nagar, Shikohabad, Uttar Pradesh 283135</p>
+            <p>GSTIN: <span className="font-mono font-semibold text-white">{INSTITUTE_CONFIG.gstin}</span></p>
           </div>
         </section>
       </div>

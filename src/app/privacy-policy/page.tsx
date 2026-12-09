@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { ShieldCheck, Lock, Eye, FileText, CheckCircle2, Mail, Phone, MapPin, ExternalLink, HelpCircle } from 'lucide-react';
+import { INSTITUTE_CONFIG } from '@/config/institute';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy | MSK Institute of Technology & Coding',
@@ -269,6 +270,10 @@ export default function PrivacyPolicyPage() {
             <p className="flex items-start gap-2">
               <MapPin className="w-4 h-4 text-secondary flex-shrink-0 mt-0.5" />
               <span>Gali No. 3, Near Gyan Jyoti Public School, Shikohabad, Firozabad, UP - 283135</span>
+            </p>
+            <p className="flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+              <span><span className="font-semibold text-white">GSTIN:</span> <span className="font-mono">{INSTITUTE_CONFIG.gstin}</span></span>
             </p>
           </div>
         </section>

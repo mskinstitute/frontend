@@ -321,6 +321,10 @@ export default async function CoursesPage() {
             <span className="flex items-center gap-1.5 font-medium">
               <span className="text-emerald-600 font-bold">✅</span> ISO &amp; Govt Verifiable Certificates
             </span>
+            <span className="hidden sm:inline text-border-subtle">•</span>
+            <span className="flex items-center gap-1.5 font-medium">
+              <span className="text-emerald-600 font-bold">🏛️</span> GST Registered (<span className="font-mono font-semibold text-primary">09JZBPK9595K1ZB</span>)
+            </span>
           </div>
         </header>
 
