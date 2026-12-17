@@ -138,6 +138,11 @@ export default function RootLayout({
               telephone: '+918393042166',
               email: 'mskshikohabad@gmail.com',
               taxID: '09JZBPK9595K1ZB',
+              identifier: {
+                '@type': 'PropertyValue',
+                propertyID: 'MSME Udyam Registration',
+                value: 'UDYAM-UP-27-0057147',
+              },
               priceRange: '₹₹',
               aggregateRating: {
                 '@type': 'AggregateRating',

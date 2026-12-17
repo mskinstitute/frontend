@@ -275,6 +275,10 @@ export default function PrivacyPolicyPage() {
               <ShieldCheck className="w-4 h-4 text-emerald-400 flex-shrink-0" />
               <span><span className="font-semibold text-white">GSTIN:</span> <span className="font-mono">{INSTITUTE_CONFIG.gstin}</span></span>
             </p>
+            <p className="flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+              <span><span className="font-semibold text-white">MSME (Udyam):</span> <span className="font-mono">{INSTITUTE_CONFIG.udyam}</span></span>
+            </p>
           </div>
         </section>
       </div>

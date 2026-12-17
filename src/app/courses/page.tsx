@@ -323,7 +323,7 @@ export default async function CoursesPage() {
             </span>
             <span className="hidden sm:inline text-border-subtle">•</span>
             <span className="flex items-center gap-1.5 font-medium">
-              <span className="text-emerald-600 font-bold">🏛️</span> GST Registered (<span className="font-mono font-semibold text-primary">09JZBPK9595K1ZB</span>)
+              <span className="text-emerald-600 font-bold">🏛️</span> GST &amp; MSME Registered (<span className="font-mono font-semibold text-primary">09JZBPK9595K1ZB</span> • <span className="font-mono font-semibold text-primary">UDYAM-UP-27-0057147</span>)
             </span>
           </div>
         </header>

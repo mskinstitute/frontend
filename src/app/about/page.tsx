@@ -157,6 +157,11 @@ export default function AboutPage() {
         telephone: INSTITUTE_CONFIG.contact.rawPhone,
         email: INSTITUTE_CONFIG.email,
         taxID: INSTITUTE_CONFIG.gstin,
+        identifier: {
+          '@type': 'PropertyValue',
+          propertyID: 'MSME Udyam Registration',
+          value: INSTITUTE_CONFIG.udyam,
+        },
         address: {
           '@type': 'PostalAddress',
           streetAddress: INSTITUTE_CONFIG.address.streetAddress,
@@ -844,8 +849,9 @@ export default function AboutPage() {
               <div className="flex items-start gap-2.5">
                 <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-bold text-primary">GST Registration (GSTIN)</p>
-                  <p className="mt-0.5 font-mono font-bold text-primary">{INSTITUTE_CONFIG.gstin}</p>
+                  <p className="font-bold text-primary">Official Registrations</p>
+                  <p className="mt-0.5">GSTIN: <span className="font-mono font-bold text-primary">{INSTITUTE_CONFIG.gstin}</span></p>
+                  <p className="mt-0.5">Udyam: <span className="font-mono font-bold text-primary">{INSTITUTE_CONFIG.udyam}</span></p>
                 </div>
               </div>
             </div>

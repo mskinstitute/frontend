@@ -247,6 +247,10 @@ export default function TermsPage() {
               <ShieldCheck className="w-4 h-4 text-emerald-400 flex-shrink-0" />
               <span>GSTIN: <span className="font-mono font-semibold text-white">{INSTITUTE_CONFIG.gstin}</span></span>
             </p>
+            <p className="flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+              <span>MSME (Udyam): <span className="font-mono font-semibold text-white">{INSTITUTE_CONFIG.udyam}</span></span>
+            </p>
           </div>
         </section>
       </div>

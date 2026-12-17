@@ -163,6 +163,7 @@ export default function DisclaimerPage() {
             <p>Phone: <a href="tel:+918393042166" className="text-secondary hover:underline">+91 83930 42166</a></p>
             <p>Address: Gali No. 3, Near Gyan Jyoti Public School, Adarsh Nagar, Shikohabad, Uttar Pradesh 283135</p>
             <p>GSTIN: <span className="font-mono font-semibold text-white">{INSTITUTE_CONFIG.gstin}</span></p>
+            <p>MSME (Udyam): <span className="font-mono font-semibold text-white">{INSTITUTE_CONFIG.udyam}</span></p>
           </div>
         </section>
       </div>

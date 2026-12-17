@@ -23,6 +23,7 @@ export const INSTITUTE_CONFIG = {
   formattedTelephoneAlt: '083930 42166',
   email: 'mskshikohabad@gmail.com',
   gstin: '09JZBPK9595K1ZB',
+  udyam: 'UDYAM-UP-27-0057147',
   logoUrl: 'https://www.mskinstitute.in/logo.jpg',
   priceRange: '₹₹',
 
@@ -301,6 +302,11 @@ export function getCanonicalBusinessSchema() {
     telephone: INSTITUTE_CONFIG.contact.rawPhone,
     email: INSTITUTE_CONFIG.contact.email,
     taxID: INSTITUTE_CONFIG.gstin,
+    identifier: {
+      '@type': 'PropertyValue',
+      propertyID: 'MSME Udyam Registration',
+      value: INSTITUTE_CONFIG.udyam,
+    },
     priceRange: INSTITUTE_CONFIG.priceRange,
     address: {
       '@type': 'PostalAddress',

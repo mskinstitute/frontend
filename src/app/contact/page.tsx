@@ -56,6 +56,11 @@ export default function ContactPage() {
     telephone: BUSINESS_CONFIG.contact.rawPhone,
     email: BUSINESS_CONFIG.contact.email,
     taxID: BUSINESS_CONFIG.gstin,
+    identifier: {
+      '@type': 'PropertyValue',
+      propertyID: 'MSME Udyam Registration',
+      value: BUSINESS_CONFIG.udyam,
+    },
     priceRange: BUSINESS_CONFIG.priceRange,
     address: {
       '@type': 'PostalAddress',
