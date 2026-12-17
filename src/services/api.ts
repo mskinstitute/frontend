@@ -365,7 +365,12 @@ export async function fetchCertificateById(id: string): Promise<Certificate | nu
 
   const certificates = await fetchCertificates();
   const normalizedId = trimmedId.toLowerCase();
-  return certificates.find((c) => c.id.trim().toLowerCase() === normalizedId) || null;
+  return (
+    certificates.find((c) => c.id.trim().toLowerCase() === normalizedId) ||
+    certificates.find((c) => c.studentId.trim().toLowerCase() === normalizedId && c.status === 'valid') ||
+    certificates.find((c) => c.studentId.trim().toLowerCase() === normalizedId) ||
+    null
+  );
 }
 
 export const DEFAULT_GOOGLE_SHEET_STUDENTS_URL =
@@ -498,10 +503,25 @@ export async function fetchStudents(): Promise<Student[]> {
 
 export async function fetchStudentById(studentId: string): Promise<Student | null> {
   if (!studentId) return null;
-  const cleanId = studentId.trim().toLowerCase();
+  const trimmedId = studentId.trim();
+  const cleanId = trimmedId.toLowerCase();
 
-  const apiStudent = await fetchApiJson<Student>(`/api/students/${encodeURIComponent(studentId)}/`);
+  const apiStudent = await fetchApiJson<Student>(`/api/students/${encodeURIComponent(trimmedId)}/`);
   if (apiStudent) return apiStudent;
+
+  if (typeof window !== 'undefined') {
+    try {
+      const res = await fetchWithTimeout(`/api/students?id=${encodeURIComponent(trimmedId)}`, {}, 5000);
+      if (res.ok) {
+        return (await res.json()) as Student;
+      }
+      if (res.status === 404) {
+        return null;
+      }
+    } catch {
+      // Fall through to direct lookup
+    }
+  }
 
   const students = await fetchStudents();
   return (

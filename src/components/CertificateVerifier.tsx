@@ -25,7 +25,7 @@ function CertificateVerifierContent() {
 
   const handleSearch = async (idToSearch: string) => {
     if (!idToSearch.trim()) {
-      toast.error('Please enter a certificate ID');
+      toast.error('Please enter a certificate ID or student ID');
       return;
     }
 
@@ -93,10 +93,10 @@ function CertificateVerifierContent() {
       <div className="bg-white rounded-xl border border-border-subtle p-6 shadow-sm max-w-xl mx-auto space-y-4 no-print">
         <h2 className="text-lg font-bold text-primary flex items-center gap-2">
           <ShieldCheck className="w-5 h-5 text-secondary" />
-          Enter Certificate ID to Verify
+          Enter Certificate ID or Student ID to Verify
         </h2>
         <p className="text-xs text-text-muted">
-          Provide the unique certificate reference number printed at the bottom of the certificate (e.g., <code>MSK-2026-0001</code>).
+          Provide the unique certificate reference number (e.g., <code>MSK-2026-0101</code>) or student ID (e.g., <code>434127060480</code>) to verify authenticity.
         </p>
 
         <form 
@@ -107,12 +107,12 @@ function CertificateVerifierContent() {
           className="flex flex-col sm:flex-row gap-2 pt-2"
         >
           <div className="relative flex-grow">
-            <label htmlFor="verify-cert-id" className="sr-only">Enter Certificate ID to Verify</label>
+            <label htmlFor="verify-cert-id" className="sr-only">Enter Certificate ID or Student ID to Verify</label>
             <Search className="absolute left-3 top-3 h-5 w-5 text-text-muted" />
             <input
               id="verify-cert-id"
               type="text"
-              placeholder="e.g. MSK-2026-0001"
+              placeholder="e.g. MSK-2026-0101 or 434127060480"
               value={certId}
               onChange={(e) => setCertId(e.target.value)}
               className="w-full pl-10 pr-4 py-2.5 bg-surface border border-border-subtle rounded-lg text-sm text-text-main font-semibold focus:outline-none focus:border-secondary transition-colors"
