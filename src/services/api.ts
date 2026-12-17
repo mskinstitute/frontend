@@ -160,44 +160,14 @@ export async function fetchTutorialBySlug(slug: string): Promise<{ tutorial: Tut
   return { tutorial, course };
 }
 
-export async function fetchCertificateById(id: string): Promise<Certificate | null> {
-  const data = await fetchApiJson<Certificate>(`/api/certificates/${encodeURIComponent(id)}/`);
-  if (data) return data;
-  const certificates = await getLocalData<Certificate[]>('certificates.json');
-  return certificates.find(c => c.id.trim().toLowerCase() === id.trim().toLowerCase()) || null;
-}
+export const DEFAULT_GOOGLE_SHEET_CERTIFICATES_URL =
+  'https://docs.google.com/spreadsheets/d/1IMLDtXqnuM1A35xpboR_IrcYh5563ZCy55dzl1vGW1A/edit?gid=2135910188#gid=2135910188';
 
-export const DEFAULT_GOOGLE_SHEET_STUDENTS_URL =
-  'https://docs.google.com/spreadsheets/d/1IMLDtXqnuM1A35xpboR_IrcYh5563ZCy55dzl1vGW1A/edit#gid=1837311274';
-
-export const FALLBACK_STUDENTS: Student[] = [
-  {
-    studentId: 'std-001',
-    name: 'Rahul Kumar',
-    username: 'rahulkumar',
-    email: 'rahul.kumar@email.com',
-    status: 'ACTIVE',
-    joinedAt: '2026-02-10',
-  },
-  {
-    studentId: 'std-002',
-    name: 'Priya Sharma',
-    username: 'priyasharma',
-    email: 'priya.sharma@email.com',
-    status: 'ACTIVE',
-    joinedAt: '2026-02-15',
-  },
-  {
-    studentId: 'std-003',
-    name: 'Amit Singh',
-    username: 'amitsingh',
-    email: 'amit.singh@email.com',
-    status: 'INACTIVE',
-    joinedAt: '2026-03-01',
-  },
-];
-
-export function parseGoogleSheetStudentsCsv(csvText: string): Student[] {
+/**
+ * Parses RFC-4180 style CSV text into a 2D array of cell strings,
+ * preserving quoted commas, escaped quotes, and newlines.
+ */
+function parseCsvRows(csvText: string): string[][] {
   if (!csvText || typeof csvText !== 'string') return [];
 
   const rows: string[][] = [];
@@ -241,6 +211,195 @@ export function parseGoogleSheetStudentsCsv(csvText: string): Student[] {
     }
   }
 
+  return rows;
+}
+
+export function parseGoogleSheetCertificatesCsv(csvText: string): Certificate[] {
+  const rows = parseCsvRows(csvText);
+  if (rows.length <= 1) return [];
+
+  const headers = rows[0].map((h) => h.trim().toLowerCase().replace(/[^a-z0-9]/g, ''));
+  const headerMap: Record<string, number> = {};
+
+  headers.forEach((header, idx) => {
+    if (
+      header === 'certificateid' ||
+      header === 'certid' ||
+      header === 'id' ||
+      header === 'serialno' ||
+      header === 'serialnumber'
+    ) {
+      headerMap['id'] = idx;
+    } else if (
+      header === 'studentid' ||
+      header === 'rollno' ||
+      header === 'roll' ||
+      header === 'regno' ||
+      header === 'registrationno' ||
+      header === 'enrollmentno'
+    ) {
+      headerMap['studentId'] = idx;
+    } else if (header === 'courseslug' || header === 'courseid' || header === 'course') {
+      headerMap['courseSlug'] = idx;
+    } else if (header === 'issuedate' || header === 'dateofissue') {
+      headerMap['issueDate'] = idx;
+    } else if (header === 'completiondate' || header === 'completedate' || header === 'enddate') {
+      headerMap['completionDate'] = idx;
+    } else if (header === 'grade') {
+      headerMap['grade'] = idx;
+    } else if (header === 'gradelabel' || header === 'remark' || header === 'remarks') {
+      headerMap['gradeLabel'] = idx;
+    } else if (header === 'status') {
+      headerMap['status'] = idx;
+    } else if (header === 'instructor' || header === 'director' || header === 'authorizedby') {
+      headerMap['instructor'] = idx;
+    } else if (header === 'organization' || header === 'organisation' || header === 'institute') {
+      headerMap['organization'] = idx;
+    }
+  });
+
+  const parsedCertificates: Certificate[] = [];
+
+  for (let r = 1; r < rows.length; r++) {
+    const row = rows[r];
+    const getVal = (key: string): string => {
+      const idx = headerMap[key];
+      if (idx !== undefined && idx < row.length) {
+        return row[idx].trim();
+      }
+      return '';
+    };
+
+    const id = getVal('id');
+    if (!id) continue;
+
+    const statusRaw = getVal('status').toLowerCase();
+    const isRevoked =
+      statusRaw.includes('revok') ||
+      statusRaw.includes('suspend') ||
+      statusRaw.includes('invalid') ||
+      statusRaw.includes('cancel');
+
+    const issueDate = getVal('issueDate');
+    const completionDate = getVal('completionDate') || issueDate;
+
+    parsedCertificates.push({
+      id,
+      studentId: getVal('studentId'),
+      courseSlug: getVal('courseSlug'),
+      issueDate,
+      completionDate,
+      grade: getVal('grade') || 'A',
+      gradeLabel: getVal('gradeLabel') || 'Verified',
+      status: isRevoked ? 'revoked' : 'valid',
+      instructor: getVal('instructor') || 'Er. Sumit Kumar',
+      organization: getVal('organization') || 'MSK Institute of Technology',
+    });
+  }
+
+  return parsedCertificates;
+}
+
+export async function fetchCertificates(): Promise<Certificate[]> {
+  let sheetCertificates: Certificate[] = [];
+
+  const sheetUrl =
+    process.env.GOOGLE_SHEET_CERTIFICATES_URL ||
+    process.env.NEXT_PUBLIC_GOOGLE_SHEET_CERTIFICATES_URL ||
+    DEFAULT_GOOGLE_SHEET_CERTIFICATES_URL;
+
+  try {
+    const csvUrl = formatGoogleSheetCsvUrl(sheetUrl, { gid: '2135910188', sheet: 'certificates' });
+    const res = await fetchWithTimeout(csvUrl, { next: { revalidate: 60 } }, 4000);
+    if (res.ok) {
+      const csvText = await res.text();
+      sheetCertificates = parseGoogleSheetCertificatesCsv(csvText);
+    }
+  } catch (err) {
+    console.warn('API fetch certificates from Google Sheet failed, falling back:', err);
+  }
+
+  let localCertificates: Certificate[] = [];
+  try {
+    localCertificates = await getLocalData<Certificate[]>('certificates.json');
+  } catch {
+    localCertificates = [];
+  }
+
+  if (sheetCertificates.length === 0) {
+    return localCertificates;
+  }
+
+  // Merge Google Sheet records with local fallback records (sheet wins on duplicate IDs)
+  const merged = new Map<string, Certificate>();
+  for (const cert of localCertificates) {
+    merged.set(cert.id.trim().toLowerCase(), cert);
+  }
+  for (const cert of sheetCertificates) {
+    merged.set(cert.id.trim().toLowerCase(), cert);
+  }
+
+  return Array.from(merged.values());
+}
+
+export async function fetchCertificateById(id: string): Promise<Certificate | null> {
+  const trimmedId = id.trim();
+  if (!trimmedId) return null;
+
+  const data = await fetchApiJson<Certificate>(`/api/certificates/${encodeURIComponent(trimmedId)}/`);
+  if (data) return data;
+
+  if (typeof window !== 'undefined') {
+    try {
+      const res = await fetchWithTimeout(`/api/certificates?id=${encodeURIComponent(trimmedId)}`, {}, 5000);
+      if (res.ok) {
+        return (await res.json()) as Certificate;
+      }
+      if (res.status === 404) {
+        return null;
+      }
+    } catch {
+      // Fall through to direct/local lookup
+    }
+  }
+
+  const certificates = await fetchCertificates();
+  const normalizedId = trimmedId.toLowerCase();
+  return certificates.find((c) => c.id.trim().toLowerCase() === normalizedId) || null;
+}
+
+export const DEFAULT_GOOGLE_SHEET_STUDENTS_URL =
+  'https://docs.google.com/spreadsheets/d/1IMLDtXqnuM1A35xpboR_IrcYh5563ZCy55dzl1vGW1A/edit#gid=1837311274';
+
+export const FALLBACK_STUDENTS: Student[] = [
+  {
+    studentId: 'std-001',
+    name: 'Rahul Kumar',
+    username: 'rahulkumar',
+    email: 'rahul.kumar@email.com',
+    status: 'ACTIVE',
+    joinedAt: '2026-02-10',
+  },
+  {
+    studentId: 'std-002',
+    name: 'Priya Sharma',
+    username: 'priyasharma',
+    email: 'priya.sharma@email.com',
+    status: 'ACTIVE',
+    joinedAt: '2026-02-15',
+  },
+  {
+    studentId: 'std-003',
+    name: 'Amit Singh',
+    username: 'amitsingh',
+    email: 'amit.singh@email.com',
+    status: 'INACTIVE',
+    joinedAt: '2026-03-01',
+  },
+];
+
+export function parseGoogleSheetStudentsCsv(csvText: string): Student[] {
+  const rows = parseCsvRows(csvText);
   if (rows.length <= 1) return [];
 
   const headers = rows[0].map((h) => h.trim().toLowerCase().replace(/[^a-z0-9]/g, ''));

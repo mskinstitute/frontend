@@ -196,13 +196,13 @@ function CertificateVerifierContent() {
                 This is to certify that the student
               </p>
               <h2 className="text-3xl font-black text-primary border-b-2 border-secondary/30 pb-1.5 px-4 w-fit mx-auto">
-                {student?.name || 'Rahul Kumar'}
+                {student?.name || certificate.studentId || 'Verified Student'}
               </h2>
               <p className="text-sm leading-relaxed text-text-muted">
                 has successfully completed all requirements for the professional training course
               </p>
               <h3 className="text-xl font-bold text-primary">
-                {course?.title || 'Python Programming Masterclass'}
+                {course?.title || certificate.courseSlug || 'Computer Certification Course'}
               </h3>
               <p className="text-sm text-text-muted">
                 conducted at our training facility, achieving a final evaluation mark of{' '}
